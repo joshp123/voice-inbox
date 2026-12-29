@@ -2,6 +2,18 @@
 
 Press the Action button on Apple Watch Ultra, speak, then press again to send a note to one supervised T3 Code thread. The on-screen mic works too. The Watch keeps interrupted recordings as drafts. History distinguishes a phone receipt from a relay receipt.
 
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="media/thread.jpg">
+  <img src="media/voice-inbox.webp" alt="A voice note recorded on Apple Watch appears in T3 Code under Ideas · Weather.">
+</picture>
+
+**Examples with sound**
+
+1. [Dictate an idea · 11s](https://raw.githubusercontent.com/joshp123/voice-inbox/main/media/voice-inbox.mp4) “Add an idea for the weather app. Show the next dry hour on the watch face.”
+2. [Correct it in the same thread · 8s](https://raw.githubusercontent.com/joshp123/voice-inbox/main/media/correction.mp4) “Actually, make that the next dry half hour.”
+
+The demos use [Watch simulator captures](media/recording.jpg), synthetic speech and a [recreated T3 thread](media/thread.jpg). Timing is condensed.
+
 ## Setup
 
 Use an Apple silicon Mac with Xcode 27, XcodeGen, Tailscale and T3 Code. The Mac and iPhone need iCloud Keychain on the same Apple Account. Sign both targets with the same development team and bundle prefix. The phone needs Tailscale and a paired Watch. Deployment targets are iOS 26 and watchOS 26.
