@@ -36,6 +36,12 @@ import Foundation
         retry.markAcknowledged(id: id, status: .acceptedByRelay)
         retry.markAcknowledged(id: id, status: .savedOnPhone)
         retry.update(id, .pendingDelivery, error: "late failure")
+        // Simulate upgrading a queue with a completed note and an unsent draft.
+        let manifest = watch.appending(path: "manifest.json")
+        let old = try String(contentsOf: manifest, encoding: .utf8)
+            .replacingOccurrences(of: "acceptedByRelay", with: "acceptedByMini")
+        precondition(old.contains("acceptedByMini"))
+        try old.write(to: manifest, atomically: true, encoding: .utf8)
         let final = ClipStore(baseDirectoryURL: watch)
         precondition(final.clips.first { $0.id == id }?.status == .acceptedByRelay)
         precondition(!FileManager.default.fileExists(atPath: final.queuedFileURL(for: id).path))

@@ -10,6 +10,19 @@ enum VoiceClipStatus: String, Codable, Equatable, Sendable {
     case acceptedByRelay
     case interruptedDraft
 
+    // One unknown status would otherwise discard the whole history on upgrade.
+    init(from decoder: Decoder) throws {
+        let value = try decoder.singleValueContainer().decode(String.self)
+        if value == "acceptedByMini" {
+            self = .acceptedByRelay
+        } else if let status = Self(rawValue: value) {
+            self = status
+        } else {
+            throw DecodingError.dataCorrupted(.init(codingPath: decoder.codingPath,
+                                                   debugDescription: "Unknown clip status"))
+        }
+    }
+
     var isDeliveredToPhone: Bool {
         self == .savedOnPhone || self == .acceptedByRelay
     }
