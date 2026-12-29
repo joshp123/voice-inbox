@@ -2,17 +2,25 @@
 
 Press the Action button on Apple Watch Ultra, speak, then press again to send a note to one supervised T3 Code thread. The on-screen mic works too. The Watch keeps interrupted recordings as drafts. History distinguishes a phone receipt from a relay receipt.
 
-<picture>
-  <source media="(prefers-reduced-motion: reduce)" srcset="media/thread.jpg">
-  <img src="media/voice-inbox.webp" alt="A voice note recorded on Apple Watch appears in T3 Code under Ideas · Weather.">
-</picture>
+<a href="https://cdn.jsdelivr.net/gh/joshp123/voice-inbox@main/media/routing.mp4">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="media/routing.jpg">
+    <img src="media/routing.webp" alt="One Watch note becomes a Bloodshot idea, Saturday dinner plans and an unresolved booking check in T3 Code.">
+  </picture>
+</a>
 
-**Examples with sound**
+[Watch with sound · 30s](https://cdn.jsdelivr.net/gh/joshp123/voice-inbox@main/media/routing.mp4)
+
+The [Watch recording](media/lighting.jpg) goes [via iPhone to the Mac](media/relay.jpg). T3 transcribes it locally. The relay sends the transcript and matching project and thread titles to [one supervised inbox](media/routing.jpg).
+
+In this example, the inbox links the lighting idea to **Resolve lighting** and the fish tacos to **Dinner plans**. The possible booking keeps the whole note open for review. The inbox doesn't read email or start work in linked threads.
+
+**More examples**
 
 1. [Dictate an idea · 11s](https://raw.githubusercontent.com/joshp123/voice-inbox/main/media/voice-inbox.mp4) “Add an idea for the weather app. Show the next dry hour on the watch face.”
 2. [Correct it in the same thread · 8s](https://raw.githubusercontent.com/joshp123/voice-inbox/main/media/correction.mp4) “Actually, make that the next dry half hour.”
 
-The demos use [Watch simulator captures](media/recording.jpg), synthetic speech and a [recreated T3 thread](media/thread.jpg). Timing is condensed.
+The [Bloodshot](https://github.com/anomalyco/bloodshot) animations use [Watch simulator captures](media/recording.jpg), synthetic speech and [recreated T3 conversations](media/thread.jpg). Timing is condensed.
 
 ## Setup
 
