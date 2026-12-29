@@ -1,0 +1,99 @@
+name: VoiceInbox
+options:
+  deploymentTarget:
+    iOS: "26.0"
+    macOS: "15.0"
+    watchOS: "26.0"
+configFiles:
+  Debug: Local.xcconfig
+  Release: Local.xcconfig
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "0.1"
+    CURRENT_PROJECT_VERSION: "1"
+    CODE_SIGN_STYLE: Automatic
+    CODE_SIGN_IDENTITY: Apple Development
+    GENERATE_INFOPLIST_FILE: NO
+    DEBUG_INFORMATION_FORMAT: dwarf
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+targets:
+  VoiceInbox:
+    type: application
+    platform: iOS
+    sources: [Phone, Shared/Pairing.swift]
+    settings:
+      PRODUCT_BUNDLE_IDENTIFIER: $(INBOX_ID)
+      CODE_SIGN_ENTITLEMENTS: Shared/Inbox.entitlements
+      TARGETED_DEVICE_FAMILY: "1"
+    info:
+      path: Generated/Phone.plist
+      properties:
+        CFBundleDisplayName: Voice Inbox
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        UILaunchScreen: {}
+        InboxGroup: $(AppIdentifierPrefix)$(INBOX_ID).pairing
+        NSLocalNetworkUsageDescription: Send recorded notes to your private voice inbox.
+    dependencies:
+      - target: WristInbox
+  WristInbox:
+    type: application
+    platform: watchOS
+    sources: [Watch]
+    settings:
+      PRODUCT_BUNDLE_IDENTIFIER: $(INBOX_ID).watchkitapp
+      SKIP_INSTALL: YES
+    info:
+      path: Generated/Watch.plist
+      properties:
+        CFBundleDisplayName: Voice Inbox
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        WKApplication: true
+        WKCompanionAppBundleIdentifier: $(INBOX_ID)
+        NSMicrophoneUsageDescription: Record a note when you press the button and send it to your private inbox.
+        UIBackgroundModes: [audio]
+    dependencies:
+      - target: InboxControl
+  InboxControl:
+    type: app-extension
+    platform: watchOS
+    sources: [Control, Watch/Intent.swift]
+    settings:
+      PRODUCT_BUNDLE_IDENTIFIER: $(INBOX_ID).watchkitapp.control
+      SWIFT_ACTIVE_COMPILATION_CONDITIONS: $(inherited) WIDGET_EXTENSION
+      SKIP_INSTALL: YES
+    info:
+      path: Generated/Control.plist
+      properties:
+        CFBundleDisplayName: Voice Inbox
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+  Pair:
+    type: application
+    platform: macOS
+    sources: [Mac, Shared/Pairing.swift]
+    settings:
+      PRODUCT_BUNDLE_IDENTIFIER: $(INBOX_ID).pair
+      CODE_SIGN_ENTITLEMENTS: Shared/Inbox.entitlements
+    info:
+      path: Generated/Pair.plist
+      properties:
+        LSBackgroundOnly: true
+        InboxGroup: $(AppIdentifierPrefix)$(INBOX_ID).pairing
+schemes:
+  Pair:
+    build:
+      targets:
+        Pair: all
+  VoiceInbox:
+    build:
+      targets:
+        VoiceInbox: all
+  WristInbox:
+    build:
+      targets:
+        WristInbox: all

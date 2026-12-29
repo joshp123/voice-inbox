@@ -1,0 +1,17 @@
+.build/
+*.xcodeproj/
+Generated/
+.DS_Store
+Local.xcconfig
+__pycache__/
+*.sqlite*
+*.log
+*.m4a
+*.wav
+*.aiff
+*.mobileprovision
+*.provisionprofile
+*.p12
+config.json
+pair.json
+.env
