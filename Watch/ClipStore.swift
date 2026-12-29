@@ -125,7 +125,8 @@ final class ClipStore {
                 guard let id = UUID(uuidString: url.deletingPathExtension().lastPathComponent) else { continue }
                 if let clip = clips.first(where: { $0.id == id }) {
                     if clip.status.isDeliveredToPhone { try? files.removeItem(at: url); continue }
-                    if audioFileURL(for: clip) == url { continue }
+                    if folder == "Queue" && clip.status.needsPhoneDelivery { continue }
+                    if folder == "Drafts" && clip.status == .interruptedDraft { continue }
                 }
                 let date = (try? url.resourceValues(forKeys: [.creationDateKey]).creationDate) ?? Date()
                 guard case let .valid(size, seconds) = validateAudioFile(at: url) else {
@@ -135,8 +136,12 @@ final class ClipStore {
                     continue
                 }
                 let reason = folder == "Queue" ? nil : "Recording ended unexpectedly"
-                do { _ = try save(id, url, date, seconds, size, reason) }
-                catch { log.error("Recovering \(id): \(error)") }
+                // Directory listings can use a different spelling of the app container
+                // than documentsDirectory. Never move a queued file onto itself.
+                do {
+                    if folder == "Recording" { try files.moveItem(at: url, to: draftFileURL(for: id)) }
+                    remember(id, date, seconds, size, reason)
+                } catch { log.error("Recovering \(id): \(error)") }
             }
         }
         clips.removeAll { clip in
@@ -151,13 +156,20 @@ final class ClipStore {
     func save(_ id: UUID, _ url: URL, _ date: Date, _ seconds: Double, _ size: Int,
               _ interruption: String?) throws -> VoiceClipRecord {
         let target = interruption == nil ? queuedFileURL(for: id) : draftFileURL(for: id)
-        if url.path != target.path { try files.moveItem(at: url, to: target) }
+        try files.moveItem(at: url, to: target)
+        let clip = remember(id, date, seconds, size, interruption)
+        persist()
+        return clip
+    }
+
+    @discardableResult
+    private func remember(_ id: UUID, _ date: Date, _ seconds: Double, _ size: Int,
+                          _ interruption: String?) -> VoiceClipRecord {
         let clip = VoiceClipRecord(id: id, createdAt: date, durationSeconds: seconds,
                                    status: interruption == nil ? .pendingDelivery : .interruptedDraft,
                                    fileSizeBytes: size, lastStatusUpdateAt: Date(), interruptionReason: interruption)
         clips.removeAll { $0.id == id }
         clips.append(clip)
-        persist()
         return clip
     }
 

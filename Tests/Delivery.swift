@@ -14,9 +14,15 @@ import Foundation
         try bytes.write(to: url)
         guard case let .valid(size, seconds) = first.validateAudioFile(at: url) else { fatalError("invalid input") }
         try first.save(id, url, Date(), seconds, size, nil)
+        // The app can die after the file move but before persisting its manifest.
+        let orphan = UUID()
+        try bytes.write(to: first.queuedFileURL(for: orphan))
         try bytes.write(to: first.stagingRecordingURL(for: interrupted))
         let recovered = ClipStore(baseDirectoryURL: watch)
-        precondition(recovered.pending.map(\.id) == [id])
+        precondition(Set(recovered.pending.map(\.id)) == [id, orphan])
+        let recoveredBytes = try Data(contentsOf: recovered.queuedFileURL(for: orphan))
+        precondition(recoveredBytes == bytes)
+        recovered.markAcknowledged(id: orphan, status: .acceptedByRelay)
         precondition(recovered.clips.first { $0.id == interrupted }?.status == .interruptedDraft)
         recovered.update(id, .awaitingReceipt, at: Date(timeIntervalSinceNow: -90))
         let retry = ClipStore(baseDirectoryURL: watch)
