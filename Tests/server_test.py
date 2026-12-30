@@ -1,3 +1,4 @@
+import json
 import os
 from pathlib import Path
 import sys
@@ -58,27 +59,49 @@ class InboxTest(unittest.TestCase):
                                 activeProviderThreadId="a"),
                     runs=[], turnItems=[], runtimeRequests=[])
 
-    def test_rejects_approval_and_unsupervised(self):
-        for case in ["pending", "full-access", "auto-accept-edits", "different provider",
-                     "archived", "uninitialised", "earlier turn"]:
+    def test_dispatch_and_resume_in_each_supported_mode(self):
+        for mode, label in [("auto", "Auto"), ("approval-required", "Supervised")]:
             p = self.projection()
-            if case == "pending":
-                p["runtimeRequests"].append({"status":"pending"})
-            elif case == "different provider":
-                p["thread"]["providerInstanceId"] = "other"
-            elif case == "archived":
-                p["thread"]["archivedAt"] = "today"
-            elif case == "uninitialised":
-                p["thread"]["activeProviderThreadId"] = None
-            elif case == "earlier turn":
-                p["runs"].append({"status":"running"})
-            else:
-                p["thread"]["runtimeMode"] = case
-            with self.subTest(case=case), patch.object(chief, "get", return_value={"projection":p}), \
-                 patch.object(chief,"directory",return_value="context"), patch.object(chief.subprocess,"run") as send:
-                with self.assertRaises(chief.Paused):
-                    chief.route("token","t", self.id, "Yes go ahead")
-                send.assert_not_called()
+            p["thread"].update(runtimeMode=mode, settledAt="yesterday")
+            with self.subTest(mode=mode), patch.object(chief, "get", return_value={"projection":p}), \
+                 patch.object(chief, "directory", return_value="standing instructions"), \
+                 patch.object(chief.subprocess, "run") as send, patch.object(chief.time, "sleep"):
+                def dispatch(*args, **kwargs):
+                    job = json.loads(kwargs["input"])
+                    self.assertEqual(job["context"], f"Watch inbox mode: {label}\nstanding instructions")
+                    self.assertEqual(job["text"], "Compare the options")
+                    p["runs"].append(dict(id="r", status="completed", userMessageId="msg:voice-note-"+job["id"]))
+                    p["turnItems"].append(dict(type="assistant_message", runId="r", status="completed", text="Done"))
+
+                send.side_effect = dispatch
+                args = ("token", "t", self.id, "Compare the options")
+                self.assertEqual(chief.route(*args), ("Done", None if mode == "auto" else "r"))
+                self.assertEqual(chief.route(*args), ("Done", None))
+                send.assert_called_once()
+
+    def test_rejects_blocked_or_unsupported_threads(self):
+        for mode in ("approval-required", "auto"):
+            for case in ["pending", "full-access", "auto-accept-edits", "different provider",
+                         "archived", "uninitialised", "earlier turn", "unknown"]:
+                p = self.projection()
+                p["thread"]["runtimeMode"] = mode
+                if case == "pending":
+                    p["runtimeRequests"].append({"status":"pending"})
+                elif case == "different provider":
+                    p["thread"]["providerInstanceId"] = "other"
+                elif case == "archived":
+                    p["thread"]["archivedAt"] = "today"
+                elif case == "uninitialised":
+                    p["thread"]["activeProviderThreadId"] = None
+                elif case == "earlier turn":
+                    p["runs"].append({"status":"running"})
+                else:
+                    p["thread"]["runtimeMode"] = case
+                with self.subTest(mode=mode, case=case), patch.object(chief, "get", return_value={"projection":p}), \
+                     patch.object(chief,"directory",return_value="context"), patch.object(chief.subprocess,"run") as send:
+                    with self.assertRaises(chief.Paused):
+                        chief.route("token","t", self.id, "Yes go ahead")
+                    send.assert_not_called()
 
     def test_resume_only_my_turn(self):
         p = self.projection()

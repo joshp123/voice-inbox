@@ -1,6 +1,6 @@
 # Voice Inbox
 
-Press the Action button on Apple Watch Ultra, speak, then press again to send a note to one supervised T3 Code thread. The on-screen mic works too. The Watch keeps interrupted recordings as drafts. History distinguishes a phone receipt from a relay receipt.
+Press the Action button on Apple Watch Ultra, speak, then press again to send a note to one dedicated T3 Code thread. The on-screen mic works too. The Watch keeps interrupted recordings as drafts. History distinguishes a phone receipt from a relay receipt.
 
 <a href="https://cdn.jsdelivr.net/gh/joshp123/voice-inbox@main/media/routing.mp4">
   <picture>
@@ -11,7 +11,7 @@ Press the Action button on Apple Watch Ultra, speak, then press again to send a 
 
 [Watch with sound · 30s](https://cdn.jsdelivr.net/gh/joshp123/voice-inbox@main/media/routing.mp4)
 
-The [Watch recording](media/lighting.jpg) goes [via iPhone to the Mac](media/relay.jpg). T3 transcribes it locally. The relay sends the transcript and matching project and thread titles to [one supervised inbox](media/routing.jpg).
+The [Watch recording](media/lighting.jpg) goes [via iPhone to the Mac](media/relay.jpg). T3 transcribes it locally. The relay sends the transcript and matching project and thread titles to [one inbox](media/routing.jpg).
 
 In this example, the inbox links the lighting idea to **Resolve lighting** and the fish tacos to **Dinner plans**. The possible booking keeps the whole note open for review. The inbox doesn't read email or start work in linked threads.
 
@@ -26,7 +26,7 @@ The [Bloodshot](https://github.com/anomalyco/bloodshot) animations use [Watch si
 
 Use an Apple silicon Mac with Xcode 27, XcodeGen, Tailscale and T3 Code. The Mac and iPhone need iCloud Keychain on the same Apple Account. Sign both targets with the same development team and bundle prefix. The phone needs Tailscale and a paired Watch. Deployment targets are iOS 26 and watchOS 26.
 
-1. On the Mac, run T3 locally on port 3773 with local English transcription enabled. Start a dedicated Codex thread in Supervised mode, send a first message and wait for it to finish. Use the thread ID and your Apple team ID below.
+1. On the Mac, run T3 locally on port 3773 with local English transcription enabled. Start a dedicated Codex thread in Auto or Supervised mode, send a first message and wait for it to finish. Use the thread ID and your Apple team ID below.
 2. Run these commands on the Mac. Use a free Tailscale Serve port 8797. Keep this endpoint private to the tailnet.
 
 ```sh
@@ -44,7 +44,9 @@ The generated project reads the team and bundle prefix from the ignored Local.xc
 
 ## Operation
 
-The Watch passes audio to the phone. The relay accepts it after local storage, then sends the transcript and suggested project and thread titles to T3. Voice is never permission to execute a consequential action. Keep the dedicated thread supervised. The relay pauses on a pending approval. This version targets the built-in Codex provider, whose Supervised mode uses a read-only sandbox. Model instructions alone do not enforce permissions.
+The Watch passes audio to the phone. The relay accepts it after local storage, then sends the transcript and suggested project and thread titles to T3. Voice is never permission to execute a consequential action. The relay follows the dedicated Codex thread’s mode and pauses on a pending approval or an unsupported mode.
+
+In Auto, the agent can use tools without a prompt. The default Watch.md asks it to investigate clear requests, start research when explicitly requested and leave consequential decisions for confirmation. These instructions guide behaviour. T3 controls actual permissions. Auto receipts stay visible in the thread. In Supervised, the default brief limits the agent to the supplied context and the relay can settle routine receipts again. Updating the relay preserves your existing Watch.md, including any previous tool restrictions.
 
 The Mac keeps its configuration and SQLite inbox in ~/Library/Application Support/VoiceInbox. Edit Watch.md there to customise the brief. Transcripts persist. Held notes and decisions retain audio. Run python3 Relay/read.py to inspect the inbox. T3 retains its own history. Local transcription keeps audio on your devices. The configured T3 provider receives text, project names and matching thread titles.
 

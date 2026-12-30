@@ -15,7 +15,7 @@ from inbox import BASE, T3, session
 def main():
     os.umask(0o077)
     if len(sys.argv) != 2:
-        raise SystemExit("Pass a dedicated supervised T3 thread ID.")
+        raise SystemExit("Pass a dedicated Auto or Supervised T3 thread ID.")
     thread = sys.argv[1]
     if not shutil.which(T3):
         raise SystemExit("Install t3 on PATH or set T3_BIN.")

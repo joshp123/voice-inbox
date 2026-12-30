@@ -19,7 +19,7 @@ project:
 	swiftc -parse-as-library -target arm64-apple-macos15.0 $< -o $@
 
 relay: .build/route
-	@test -n "$(THREAD)" || { echo "Set THREAD to the ID of an existing supervised T3 thread."; exit 1; }
+	@test -n "$(THREAD)" || { echo "Set THREAD to the ID of an existing Auto or Supervised T3 thread."; exit 1; }
 	ROTATE="$(ROTATE)" /usr/bin/python3 -B Relay/start.py "$(THREAD)"
 
 forget: project

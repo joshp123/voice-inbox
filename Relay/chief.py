@@ -73,10 +73,10 @@ def snapshot(token, thread):
     t = p["thread"]
     if not t.get("activeProviderThreadId"):
         raise Paused("Send a first message in T3 and let it finish before pairing")
-    if (t["id"] != thread or t["runtimeMode"] != "approval-required" or
+    if (t["id"] != thread or t["runtimeMode"] not in ("approval-required", "auto") or
             t["providerInstanceId"] != "codex"
             or t.get("archivedAt") or t.get("deletedAt")):
-        raise Paused("Check the supervised Codex thread")
+        raise Paused("Check the Codex inbox thread and select Auto or Supervised")
     if any(r["status"] == "pending" for r in p["runtimeRequests"]):
         raise Paused("Waiting for a human decision in T3")
     return p
@@ -98,7 +98,11 @@ def route(token, thread, note, transcript):
         if any(r["status"] in LIVE for r in p["runs"]):
             raise Paused("Earlier turn still active")
         if not matching():
-            quiet = bool(p["thread"].get("settledAt")) and p["thread"].get("settledOverride") != "active"
+            t = p["thread"]
+            mode = "Auto" if t["runtimeMode"] == "auto" else "Supervised"
+            # Auto can start work whose receipt needs to stay visible in T3.
+            quiet = mode == "Supervised" and bool(t.get("settledAt")) and t.get("settledOverride") != "active"
+            context = f"Watch inbox mode: {mode}\n" + context
             job = dict(thread=thread, id=note, token=token, text=transcript, context=context)
             subprocess.run([BASE / "route"], input=json.dumps(job).encode(), timeout=25, check=True)
 
